@@ -1,0 +1,84 @@
+# Inställningar för v85.py. Ändra här, inte i koden.
+
+[data]
+db = "data/v85.sqlite"
+utdata = "utdata"                 # spelfiler (XML) och txt hamnar här, t.ex. en NAS-mapp
+# Vilka spel som hämtas historiskt. Alla lopp i dem används som träningsdata.
+# Backtest görs på V85 och V75. Lägg till "V64", "V65" för mer data (tar längre tid).
+speltyper = ["V85", "V75", "V86", "GS75"]
+anrop_per_sekund = 1.0            # var snäll mot ATG:s API
+
+[spel]
+budget_kr = 100                   # maxinsats per omgång
+speltyper = ["V75", "V85"]        # spela/auto tar närmast kommande av dessa (V75 åter 28/11 2026)
+# Hur spela bygger systemet (motsvarande strategi i backtesten inom parentes):
+#   "traff" = flest rätt                                  (modell_traff / benter_traff)
+#   "ev"    = störst förväntad utdelning över alla nivåer (benter_ev)
+#   "varde" = äldre värdemetod, bara toppnivån
+mal = "traff"
+max_hastar_per_avd = 8
+# Bara för mal = "ev": sluta lägga till hästar när förväntad utdelning per ny krona är under
+# detta (t.ex. 0.8). 0 = fyll budgeten.
+min_ev_kvot = 0
+# Bara för mal = "varde":
+min_marginalindex = 1.0
+max_varde = 3.0
+skriv_radfil = false              # true = skriv även alla rader som txt
+# Radpris, avdelningar, poolfördelning och jackpotgränser per spelform finns i spelformer.py.
+
+[modell]
+anvand_odds = true                # vinnarodds som indata (starkaste signalen)
+# Vilken vinstchans spela använder:
+#   "modell" = LightGBM-modellen (modell_traff i backtesten)
+#   "benter" = modell + vinnarodds + streck sammanvägda och kalibrerade (benter_* i backtesten)
+sannolikhet = "modell"
+omtraning_dagar = 7               # auto tränar om modellen så här ofta
+signal_vikt = 0.0                 # hur mycket textsignaler påverkar. 0 = bara loggas.
+
+[ev]
+# EV-byggaren (mal = "ev") och "Förväntat" i backtest/papperspel. Experimentell.
+simuleringar = 10000              # tänkta utfall per omgång
+kandidater_per_avd = 6            # hästar som provas per avdelning och steg
+# Skydd mot att byggaren jagar osannolika miljonvinster där modellen är som mest osäker:
+tak_ggr_insats = 50               # utdelning räknas som högst 50 x insatsen per omgång (0 = inget tak)
+max_varde = 2.0                   # vinstchans räknas som högst 2 x strecket (0 = inget tak)
+
+[signaler]
+aktiv = true                      # auto kör textsignaler före spel
+# Var researchen görs:
+#   "aros"   = lokalt och gratis: SearXNG söker, sidorna hämtas, Qwen på Aros läser (se README)
+#   "claude" = Claude Sonnet med webbsökning (ca 15–25 kr per omgång)
+research = "aros"
+# --- lokal research (research = "aros") ---
+searxng_url = "http://127.0.0.1:8888"   # byt till din SearXNG, t.ex. http://192.168.0.x:8888
+sok_sprak = "all"                 # "all" ger även norska källor (tgn.no m.fl.)
+sok_paus_s = 3.0                  # paus mellan sökningar, skyddar mot blockering (1.0 gav CAPTCHA, 7 dec)
+sidor_per_hast = 2                # sidor som läses per häst (fast sökning "hästnamn" trav)
+sidor_lopp = 3                    # sidor som läses per loppsökning (bana + datum, loppnamn)
+fria_sokningar_per_avd = 3        # egna sökfrågor som Qwen får hitta på per avdelning
+max_tecken_per_hast = 1500        # textutdrag per häst
+max_tecken_per_avd = 20000        # totalt underlag per avdelning (ca 6 000 tokens till Qwen)
+# --- Claude-research (research = "claude") ---
+research_modell = "claude-sonnet-5-5"
+max_sokningar_per_avd = 5
+# --- extraktion (båda lägena) ---
+extraktion = "aros"               # "aros" (gratis, lokalt) eller "claude"
+claude_extraktion_modell = "claude-haiku-5-5"
+reserv_claude = true              # om SearXNG/Aros inte svarar: använd Claude i stället (kostar)
+
+[aros]
+url = "http://192.168.0.73:8090/v1"
+api_nyckel_fil = "/etc/v85/aros-api-key"   # Bearer-nyckel till llama-server (CT 105)
+modell = "qwen35b"
+timeout_s = 900
+
+[auto]
+signaler_timmar_fore = [48, 24, 12, 6, 3]   # en signalrunda vid varje tidpunkt (timmar före start)
+spela_minuter_fore = 35           # spelfil skapas så här långt före start (nytt försök fram till 5 min före). 75 -> 35 9 dec 2026: senare odds, filinlämning stänger vid start
+snapshot_timmar_fore = 72         # streck/odds sparas varje timme inom detta fönster
+uppdatera_klockan = 4             # nattlig hämtning av resultat (timme)
+
+[notis]
+# Valfritt: POST med JSON {"title","message"} när spelfilen är klar.
+# T.ex. en Home Assistant-webhook: http://homeassistant.local:8123/api/webhook/v85
+url = ""

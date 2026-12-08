@@ -1,0 +1,14 @@
+[Unit]
+Description=V85 webbgränssnitt (Streamlit)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/v85
+ExecStart=/opt/v85/.venv/bin/streamlit run webb.py --server.address 0.0.0.0 --server.port 8501 --server.headless true --browser.gatherUsageStats false
+Restart=always
+# Låt jobb som startats från webben köra klart även om tjänsten startas om
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target

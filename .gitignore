@@ -1,0 +1,13 @@
+# Hemligheter – aldrig i git
+.env
+# Data, modell och utdata (lokalt, stort)
+data/
+utdata/
+# Miljö och cache
+.venv/
+__pycache__/
+*.pyc
+# Kopior från driften och macOS-skräp
+*.bak*
+._*
+.DS_Store

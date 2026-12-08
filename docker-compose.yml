@@ -1,0 +1,11 @@
+services:
+  v85:
+    build: .
+    image: v85:latest
+    container_name: v85
+    restart: unless-stopped
+    env_file: .env                  # ANTHROPIC_API_KEY (bara för textsignaler)
+    volumes:
+      - ./data:/app/data            # databas, modell, logg (flytta hit från Macen)
+      - ./utdata:/app/utdata        # spelfiler och txt (kan pekas mot NAS)
+      - ./config.toml:/app/config.toml
