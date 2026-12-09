@@ -11,6 +11,7 @@ import pandas as pd
 
 import db
 import modell
+import rorelse
 import signaler
 import spelfil
 import spelformer
@@ -129,9 +130,18 @@ def kor(conn, cfg: dict, atg, budget: float | None = None, game_id: str | None =
         samm.append(f"OBS: {fyllda} lopp saknade vinnarodds, strecken användes i stället.")
     if len(strukna):
         samm.append("Strukna: " + ", ".join(f"avd {a} nr {n}" for a, n in zip(strukna["avd"], strukna["nr"])))
+    nya = rorelse.nya_signaler(conn, game_id)
     if sig:
+        antal_nya = sum(1 for x in nya.values() if x["ny"])
         samm.append(f"Textsignaler: {len(sig)} hästar, vikt {vikt}"
-                    + (" (bara info, påverkar inte systemet)" if vikt == 0 else ""))
+                    + (" (bara info, påverkar inte systemet)" if vikt == 0 else "")
+                    + (f". {antal_nya} nya i senaste rundan (NY)" if antal_nya else ""))
+    ror = rorelse.rorelser(conn, game_id)
+    storst = rorelse.storsta_rorelser(ror)
+    if storst:
+        h = next(iter(ror.values()))["timmar"]
+        samm.append(f"Största streckrörelser senaste {h:.0f} h: " + ", ".join(
+            f"avd {a} nr {n} {v['streck_fore']:.0%}→{v['streck_nu']:.0%}" for (a, n), v in storst))
     tabell = []
     for (_, g), a, v in zip(df.sort_values(["avd", "nr"]).groupby("avd", sort=True), avd, val):
         rad = []
@@ -139,7 +149,9 @@ def kor(conn, cfg: dict, atg, budget: float | None = None, game_id: str | None =
             s = sig.get((int(h["avd"]), int(h["nr"])))
             stext = ""
             if s and s["signal"] != "neutral":
-                stext = f"{s['signal']} ({s['sakerhet']}): {s['notering']}"
+                ny = nya.get((int(h["avd"]), int(h["nr"])), {})
+                nytt = ", NY" if ny.get("ny") else (f", sedan {rorelse.runda_text(ny['sedan'])}" if ny else "")
+                stext = f"{s['signal']} ({s['sakerhet']}{nytt}): {s['notering']}"
             rad.append({"nr": int(h["nr"]), "hast": str(h["hast"]), "kusk": h["kusk"],
                         "p": float(a.p[i]), "s": float(a.s[i]), "odds": float(h["odds"]),
                         "vald": i in v, "signal": stext})

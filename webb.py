@@ -301,6 +301,18 @@ def sida_omgang():
     })
     if "vald" in g:
         tabell.insert(0, "I system", g["vald"].map({1: "✔"}).fillna(""))
+    try:                                   # nya signaler och streckrörelser (bara info)
+        import rorelse
+        with sqlite3.connect(cfg()["data"]["db"], timeout=10) as c:
+            nya, ror = rorelse.nya_signaler(c, gid), rorelse.rorelser(c, gid)
+        ny_flagga = [(nya.get((avd, int(n))) or {}).get("ny", False) for n in g["nr"]]
+        tabell["Signal"] = ["🆕 " + t if f and t else t for t, f in zip(tabell["Signal"], ny_flagga)]
+        if ror:
+            h = next(iter(ror.values()))["timmar"]
+            tabell.insert(tabell.columns.get_loc("Odds"), f"Streck ±{h:.0f} h", [
+                (lambda v: v["streck_nu"] - v["streck_fore"] if v else None)(ror.get((avd, int(n)))) for n in g["nr"]])
+    except Exception as e:                 # rörelserna får aldrig stoppa sidan
+        st.caption(f"Rörelser kunde inte visas: {e}")
     st.dataframe(tabell, hide_index=True, width="stretch", height=38 + 35 * len(tabell), column_config={
         "Folket (streck)": st.column_config.ProgressColumn(format="percent", min_value=0, max_value=1,
                                                            help="Andel av folket som spelat hästen"),
@@ -309,9 +321,13 @@ def sida_omgang():
         "Värde": st.column_config.NumberColumn(format="%.2f×", help="Modellen delat med strecket. Över 1 = "
                                                "modellen tror mer på hästen än folket gör."),
         "Odds": st.column_config.NumberColumn(format="%.2f"),
+        **{k: st.column_config.NumberColumn(format="percent", help="Strecket nu minus strecket så här många "
+                                            "timmar tidigare (procentenheter). Stor ökning sent = någon vet något?")
+           for k in tabell.columns if k.startswith("Streck ±")},
         "Vad signalerna säger": st.column_config.TextColumn(width="large"),
     })
-    st.caption("Värde över 1: modellen tror mer på hästen än folket. Signalerna påverkar inte systemet "
+    st.caption("🆕 = signalen kom i senaste signalrundan (publiken har troligen inte hunnit reagera). "
+               "Värde över 1: modellen tror mer på hästen än folket. Signalerna påverkar inte systemet "
                f"förrän signal_vikt höjs (nu {cfg()['modell'].get('signal_vikt', 0)}).")
 
     hist = db_las("SELECT nr, runda, signal FROM signalhistorik WHERE game_id=? AND avd=?", (gid, avd))
