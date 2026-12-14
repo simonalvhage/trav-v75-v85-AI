@@ -33,7 +33,7 @@ anvand_odds = true                # vinnarodds som indata (starkaste signalen)
 #   "benter" = modell + vinnarodds + streck sammanvägda och kalibrerade (benter_* i backtesten)
 sannolikhet = "modell"
 omtraning_dagar = 7               # auto tränar om modellen så här ofta
-signal_vikt = 0.0                 # hur mycket textsignaler påverkar. 0 = bara loggas.
+signal_vikt = 1.0                 # hur mycket textsignaler påverkar. 0 = bara loggas. 0 -> 1 14 dec 2026
 
 [ev]
 # EV-byggaren (mal = "ev") och "Förväntat" i backtest/papperspel. Experimentell.
