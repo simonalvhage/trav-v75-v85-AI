@@ -91,5 +91,5 @@ server = "smtp.zoho.eu"
 port = 465
 anvandare = "simon@alvhage.se"
 fran = "simon@alvhage.se"
-till = "simon@alvhage.se"
+till = "simon.alvhage@gmail.com"
 losenord_fil = "/etc/v85/smtp-losenord"
