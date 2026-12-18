@@ -82,3 +82,14 @@ uppdatera_klockan = 4             # nattlig hämtning av resultat (timme)
 # Valfritt: POST med JSON {"title","message"} när spelfilen är klar.
 # T.ex. en Home Assistant-webhook: http://homeassistant.local:8123/api/webhook/v85
 url = ""
+
+[epost]
+# Mejl när spelfilen är klar: vad som ska markeras i ATG-appen + spelfil och txt som bilagor.
+# Lösenordet (Zoho-applösenord) ligger i losenord_fil, en rad, chmod 600 – aldrig här.
+# till = "" stänger av mejlet. Testa: .venv/bin/python epost.py
+server = "smtp.zoho.eu"
+port = 465
+anvandare = "simon@alvhage.se"
+fran = "simon@alvhage.se"
+till = "simon@alvhage.se"
+losenord_fil = "/etc/v85/smtp-losenord"

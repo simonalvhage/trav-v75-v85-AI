@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 import db
+import epost
 import modell
 import rorelse
 import signaler
@@ -178,6 +179,12 @@ def kor(conn, cfg: dict, atg, budget: float | None = None, game_id: str | None =
         log(f"Rader:   {rad_p}")
     notis(cfg, f"{typ} klar: {rader} rader, {kostnad:.0f} kr",
           f"{spelfil.exportrad(valda)}\nFörväntat {forv / kostnad:.0%}. Fil: {xml_p.name}")
+    try:                                   # mejlet får aldrig stoppa spelet
+        if epost.skicka(cfg, f"{typ} {starttid[:10]} {bana}: {rader} rader, {kostnad:.0f} kr",
+                        epost.kupongtext(rubrik, valda, tabell, samm), [xml_p, txt_p]):
+            log(f"Mejl skickat till {cfg['epost']['till']}")
+    except Exception as e:
+        log(f"Mejl misslyckades: {e}")
     return {"game_id": game_id, "rader": rader, "kostnad": kostnad, "forvantad": forv,
             "xml": str(xml_p), "txt": str(txt_p), "valda": valda}
 
