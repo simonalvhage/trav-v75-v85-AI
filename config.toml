@@ -83,6 +83,13 @@ uppdatera_klockan = 4             # nattlig hämtning av resultat (timme)
 # T.ex. en Home Assistant-webhook: http://homeassistant.local:8123/api/webhook/v85
 url = ""
 
+[skugga]
+# Skuggtest 30 dec 2026: ett andra system som INTE spelas och inte syns i spelfil/mejl, bara i
+# databasen (skuggspel) och auto.log. Modellen får oddsindata = vinnarodds^a · streck^(1-a).
+# Jämför med det spelade: .venv/bin/python skugga.py
+aktiv = true
+odds_andel = 0.75
+
 [epost]
 # Mejl när spelfilen är klar: vad som ska markeras i ATG-appen + spelfil och txt som bilagor.
 # Lösenordet (Zoho-applösenord) ligger i losenord_fil, en rad, chmod 600 – aldrig här.

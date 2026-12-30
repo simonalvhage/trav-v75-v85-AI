@@ -185,6 +185,11 @@ def kor(conn, cfg: dict, atg, budget: float | None = None, game_id: str | None =
             log(f"Mejl skickat till {cfg['epost']['till']}")
     except Exception as e:
         log(f"Mejl misslyckades: {e}")
+    try:                                   # skuggtestet (spelas inte) får aldrig stoppa spelet
+        import skugga
+        skugga.kor(conn, cfg, game_id, df, b, info, cols, sig, vikt, kalla, max_rader, R, radpris, valda)
+    except Exception as e:
+        log(f"Skugga misslyckades: {e}")
     return {"game_id": game_id, "rader": rader, "kostnad": kostnad, "forvantad": forv,
             "xml": str(xml_p), "txt": str(txt_p), "valda": valda}
 
